@@ -42,8 +42,8 @@ const Component = () => {
       <h2>
         Software Engineer with multiple years of experience designing scalable
 				API platforms and automated financial systems in high compliance environments.
-				Leveraging a dual background in Applied Mathematics and Computer Science, with
-				a proven track record 
+				Leveraging a dual background in Applied Mathematics and Computer Science, automating
+				complex processes and analyzing large datasets. 
       </h2>
       <br />
       <h2>
