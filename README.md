@@ -8,7 +8,7 @@ TBD, probably will use github actions.
 
 ### Step 1: Clone the project
 ```sh
-git clone https:github.com/melchord/new-portfolio.git
+git clone https://github.com/melchord/new-portfolio.git
 cd new-portfolio
 ```
 
@@ -25,3 +25,21 @@ npm run dev
 ```
 
 This starts up the website on http://localhost:3000. As you make changes the site refreshes automatically in your browser.
+
+## Trakt Watchlist
+
+The Watchlist page reads the latest 100 public movie and episode history entries for
+the Trakt profile `knot_png`. Visitors do not need to sign in or connect a Trakt
+account. To enable the integration:
+
+1. Create an application in [Trakt settings](https://app.trakt.tv/settings/apps).
+2. Add its client ID to `.env.local` in the project root:
+
+   ```text
+   TRAKT_CLIENT_ID=your-client-id
+   ```
+
+The profile's history must be public for Trakt to return it without OAuth. The client
+ID is used by a server-side API route and is not exposed to browsers. Trakt history
+does not identify which streaming service a title was watched on, so the Watchlist
+shows the watch type and date, not a provider.

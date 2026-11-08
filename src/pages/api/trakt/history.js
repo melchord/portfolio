@@ -1,0 +1,24 @@
+import { fetchHistory } from '../../../lib/trakt';
+
+export default async function history(req, res) {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Method not allowed.' });
+  }
+
+  try {
+    const items = await fetchHistory();
+    return res.status(200).json({ items });
+  } catch (error) {
+    console.error('Unable to load Trakt watch history:', error);
+    const status = [401, 403, 404].includes(error.status) ? error.status : 502;
+    const messages = {
+      401: 'Trakt did not allow access to this profile. Make sure its watch history is public.',
+      403: 'Trakt did not allow access to this profile. Make sure its watch history is public.',
+      404: 'The Trakt profile or its public watch history could not be found.',
+    };
+    const message = messages[status]
+      || 'Unable to load Trakt watch history. Check the server configuration and try again.';
+    return res.status(status).json({ error: message });
+  }
+}

@@ -32,6 +32,11 @@ const Component = () => {
               <a onClick={close}>Projects</a>
             </Link>
           </li>
+          <li>
+            <Link href='/watchlist' legacyBehavior>
+              <a onClick={close}>Watchlist</a>
+            </Link>
+          </li>
         </ul>
       </nav>
     </>
