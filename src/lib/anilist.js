@@ -1,0 +1,89 @@
+const ANILIST_API = 'https://graphql.anilist.co';
+export const ANILIST_USERNAME = 'knotPng';
+
+const HISTORY_QUERY = `
+  query ($name: String) {
+    MediaListCollection(userName: $name, type: ANIME, status: COMPLETED) {
+      lists {
+        entries {
+          id
+          completedAt {
+            year
+            month
+            day
+          }
+          media {
+            id
+            format
+            episodes
+            title {
+              romaji
+              english
+              native
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+function getCompletedDate(completedAt) {
+  if (!completedAt?.year) return null;
+
+  const parts = [completedAt.year];
+  if (completedAt.month) parts.push(completedAt.month);
+  if (completedAt.day) parts.push(completedAt.day);
+
+  return parts.join('-');
+}
+
+export async function fetchHistory() {
+  const response = await fetch(ANILIST_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: HISTORY_QUERY,
+      variables: { name: ANILIST_USERNAME },
+    }),
+  });
+  const result = await response.json();
+
+  if (result.errors?.some((error) => error.message === 'User not found')) {
+    const error = new Error(`AniList profile ${ANILIST_USERNAME} could not be found.`);
+    error.status = 404;
+    throw error;
+  }
+
+  if (!response.ok) {
+    const error = new Error(`AniList history request failed with status ${response.status}.`);
+    error.status = response.status;
+    throw error;
+  }
+
+  const lists = result.data?.MediaListCollection?.lists;
+  if (!Array.isArray(lists)) {
+    throw new Error('AniList returned an unexpected watch-history response.');
+  }
+
+  return lists.flatMap((list) =>
+    list.entries.map((entry) => {
+      const media = entry.media;
+      const title = media.title.english || media.title.romaji || media.title.native;
+      const date = getCompletedDate(entry.completedAt);
+      const hasFullDate = entry.completedAt?.year && entry.completedAt.month && entry.completedAt.day;
+
+      return {
+        id: `anilist-${entry.id}`,
+        title: title || 'Untitled',
+        type: media.format === 'MOVIE' ? 'Movie' : 'Show',
+        detail: media.episodes ? `${media.episodes} episodes` : 'Completed anime',
+        watchedAt: hasFullDate
+          ? new Date(Date.UTC(entry.completedAt.year, entry.completedAt.month - 1, entry.completedAt.day))
+            .toISOString()
+          : null,
+        watchedDate: date,
+      };
+    }),
+  );
+}

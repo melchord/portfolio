@@ -23,7 +23,7 @@
 # misc
 .DS_Store
 *.pem
-/src/lib
+/src/lib/Trakt/*
 
 # debug
 npm-debug.log*

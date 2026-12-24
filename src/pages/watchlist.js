@@ -4,28 +4,61 @@ import styles from '../styles/Watchlist.module.scss';
 
 const filters = ['All', 'Shows', 'Movies'];
 
+function formatWatchedDate(item) {
+  if (!item.watchedDate) {
+    if (!item.watchedAt) return 'Date unavailable';
+    return new Date(item.watchedAt).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+
+  const [year, month, day] = item.watchedDate.split('-');
+  if (!month) return year;
+
+  return new Date(Date.UTC(year, month - 1, day || 1)).toLocaleDateString(undefined, {
+    month: 'short',
+    ...(day ? { day: 'numeric' } : {}),
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+async function loadSource(endpoint, source) {
+  try {
+    const response = await fetch(endpoint);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `Unable to load ${source} history.`);
+    if (!Array.isArray(result.items)) throw new Error(`${source} returned an unexpected response.`);
+
+    return { items: result.items.map((item) => ({ ...item, source })), error: null };
+  } catch (error) {
+    return { items: [], error: `${source}: ${error.message}` };
+  }
+}
+
 export default function WatchlistPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedType, setSelectedType] = useState('All');
   const [search, setSearch] = useState('');
-  const [message, setMessage] = useState('');
+  const [sourceErrors, setSourceErrors] = useState([]);
 
-  const loadHistory = useCallback(() => {
+  const loadHistory = useCallback(async () => {
     setLoading(true);
-    setMessage('');
-    fetch('/api/trakt/history')
-      .then(async (response) => {
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Unable to load Trakt history.');
-        setItems(result.items);
-      })
-      .catch((error) => {
-        setMessage(error.message);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    setSourceErrors([]);
+    const results = await Promise.all([
+      loadSource('/api/trakt/history', 'Trakt'),
+      loadSource('/api/anilist/history', 'AniList'),
+    ]);
+    setItems(
+      results
+        .flatMap((result) => result.items)
+        .sort((first, second) => new Date(second.watchedAt) - new Date(first.watchedAt)),
+    );
+    setSourceErrors(results.flatMap((result) => (result.error ? [result.error] : [])));
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -51,7 +84,7 @@ export default function WatchlistPage() {
           <div>
             <h1>Watchlist</h1>
           </div>
-          {!loading && !message && (
+          {!loading && (
             <div className={styles.summary} aria-label={`${items.length} recent watches`}>
               <span className={styles.summaryNumber}>{items.length}</span>
               <span className={styles.summaryLabel}>recent watches</span>
@@ -60,22 +93,23 @@ export default function WatchlistPage() {
         </header>
 
         <p className={styles.notice}>
-          Showing public Trakt history. Trakt history does not identify which streaming service a
-          title was watched on.
+          Showing public Trakt history and completed anime from AniList. Trakt does not report
+          streaming providers, and AniList lists completed titles rather than individual watch
+          sessions.
         </p>
 
-        {loading && <p className={styles.status}>Loading Trakt history...</p>}
+        {loading && <p className={styles.status}>Loading watch history...</p>}
 
-        {!loading && message && (
+        {!loading && sourceErrors.length > 0 && (
           <p className={styles.message} role='alert'>
-            {message}{' '}
+            {sourceErrors.join(' ')}{' '}
             <button className={styles.retryButton} type='button' onClick={loadHistory}>
-              Try again
+              Retry
             </button>
           </p>
         )}
 
-        {!loading && !message && (
+        {!loading && (
           <>
             <section className={styles.toolbar} aria-label='Filter watch history'>
               <div className={styles.filters}>
@@ -122,24 +156,27 @@ export default function WatchlistPage() {
                     <div className={styles.cardContent}>
                       <div className={styles.cardTopline}>
                         <span className={styles.type}>{item.type}</span>
-                        <time className={styles.watched} dateTime={item.watchedAt}>
-                          {new Date(item.watchedAt).toLocaleDateString(undefined, {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
+                        <time
+                          className={styles.watched}
+                          dateTime={item.watchedAt || item.watchedDate || undefined}
+                        >
+                          {formatWatchedDate(item)}
                         </time>
                       </div>
                       <h2>{item.title}</h2>
                       <p className={styles.detail}>{item.detail || ' '}</p>
-                      <p className={styles.trackedWith}>Tracked with Trakt</p>
+                      <p className={styles.trackedWith}>
+                        {item.source === 'AniList' ? 'Completed on AniList' : 'Tracked with Trakt'}
+                      </p>
                     </div>
                   </article>
                 ))
               ) : (
                 <p className={styles.emptyState}>
                   {items.length === 0
-                    ? 'No public watch history is available for this profile yet.'
+                    ? sourceErrors.length === 2
+                      ? 'Watch history could not be loaded. Retry the sources above.'
+                      : 'No public watch history is available for these profiles yet.'
                     : 'No watches match your search. Try another title or filter.'}
                 </p>
               )}
