@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Layout from '../components/Layout';
 import styles from '../styles/Watchlist.module.scss';
 
-const filters = ['All', 'Shows', 'Movies'];
+const filters = [
+  { label: 'All', type: null },
+  { label: 'Shows', type: 'Show' },
+  { label: 'Movies', type: 'Movie' },
+];
 
 function formatWatchedDate(item) {
   if (!item.watchedDate) {
@@ -65,16 +69,17 @@ export default function WatchlistPage() {
     loadHistory();
   }, [loadHistory]);
 
+  const selectedFilter = filters.find((filter) => filter.label === selectedType) || filters[0];
   const filteredItems = useMemo(
     () =>
       items.filter((item) => {
-        const matchesType = selectedType === 'All' || item.type === selectedType.slice(0, -1);
+        const matchesType = selectedFilter.type === null || item.type === selectedFilter.type;
         const matchesSearch = `${item.title} ${item.detail}`
           .toLowerCase()
           .includes(search.trim().toLowerCase());
         return matchesType && matchesSearch;
       }),
-    [items, search, selectedType],
+    [items, search, selectedFilter, selectedType],
   );
 
   return (
@@ -116,14 +121,14 @@ export default function WatchlistPage() {
                 {filters.map((filter) => (
                   <button
                     className={`${styles.filter} ${
-                      selectedType === filter ? styles.activeFilter : ''
+                      selectedType === filter.label ? styles.activeFilter : ''
                     }`}
                     type='button'
-                    key={filter}
-                    aria-pressed={selectedType === filter}
-                    onClick={() => setSelectedType(filter)}
+                    key={filter.label}
+                    aria-pressed={selectedType === filter.label}
+                    onClick={() => setSelectedType(filter.label)}
                   >
-                    {filter}
+                    {filter.label}
                   </button>
                 ))}
               </div>
