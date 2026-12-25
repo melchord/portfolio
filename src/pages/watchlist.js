@@ -1,12 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 import Layout from '../components/Layout';
 import styles from '../styles/Watchlist.module.scss';
 
-const filters = [
+const FILTERS = [
   { label: 'All', type: null },
   { label: 'Shows', type: 'Show' },
   { label: 'Movies', type: 'Movie' },
 ];
+
+const HISTORY_SOURCES = [
+  { endpoint: '/api/trakt/history', label: 'Trakt' },
+  { endpoint: '/api/anilist/history', label: 'AniList' },
+];
+
+const historyItemPropType = PropTypes.shape({
+  id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  title: PropTypes.string.isRequired,
+  type: PropTypes.oneOf(['Show', 'Movie']).isRequired,
+  detail: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  watchedAt: PropTypes.string,
+  watchedDate: PropTypes.string,
+  source: PropTypes.oneOf(['AniList', 'Trakt']).isRequired,
+});
 
 function formatWatchedDate(item) {
   if (!item.watchedDate) {
@@ -38,29 +54,134 @@ async function loadSource(endpoint, source) {
 
     return { items: result.items.map((item) => ({ ...item, source })), error: null };
   } catch (error) {
+    // Keep a failed feed from hiding results returned by the other source.
     return { items: [], error: `${source}: ${error.message}` };
   }
 }
 
+function FilterControls({ selectedFilterLabel, onFilterChange, search, onSearchChange }) {
+  return (
+    <section className={styles.toolbar} aria-label='Filter watch history'>
+      <div className={styles.filters}>
+        {FILTERS.map((filter) => (
+          <button
+            className={`${styles.filter} ${
+              selectedFilterLabel === filter.label ? styles.activeFilter : ''
+            }`}
+            type='button'
+            key={filter.label}
+            aria-pressed={selectedFilterLabel === filter.label}
+            onClick={() => onFilterChange(filter.label)}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+      <label className={styles.search}>
+        <span className={styles.searchIcon} aria-hidden='true' />
+        <span className={styles.visuallyHidden}>Search titles</span>
+        <input
+          type='search'
+          placeholder='Search your history'
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+        />
+      </label>
+    </section>
+  );
+}
+
+FilterControls.propTypes = {
+  selectedFilterLabel: PropTypes.string.isRequired,
+  onFilterChange: PropTypes.func.isRequired,
+  search: PropTypes.string.isRequired,
+  onSearchChange: PropTypes.func.isRequired,
+};
+
+function HistoryCard({ item }) {
+  const posterClass = item.type === 'Movie' ? styles.moviePoster : styles.showPoster;
+  const sourceLabel = item.source === 'AniList' ? 'Completed on AniList' : 'Tracked with Trakt';
+
+  return (
+    <article className={styles.card}>
+      <div
+        className={`${styles.poster} ${posterClass}`}
+        role='img'
+        aria-label={`${item.title}, ${item.type}`}
+      >
+        <span>{item.title.slice(0, 2).toUpperCase()}</span>
+        <span className={styles.posterType}>{item.type}</span>
+      </div>
+      <div className={styles.cardContent}>
+        <div className={styles.cardTopline}>
+          <span className={styles.type}>{item.type}</span>
+          <time
+            className={styles.watched}
+            dateTime={item.watchedAt || item.watchedDate || undefined}
+          >
+            {formatWatchedDate(item)}
+          </time>
+        </div>
+        <h2>{item.title}</h2>
+        <p className={styles.detail}>{item.detail || ' '}</p>
+        <p className={styles.trackedWith}>{sourceLabel}</p>
+      </div>
+    </article>
+  );
+}
+
+HistoryCard.propTypes = {
+  item: historyItemPropType.isRequired,
+};
+
+function getEmptyStateMessage(totalItems, sourceErrorCount) {
+  if (totalItems > 0) return 'No watches match your search. Try another title or filter.';
+  if (sourceErrorCount === HISTORY_SOURCES.length) {
+    return 'Watch history could not be loaded. Retry the sources above.';
+  }
+  return 'No public watch history is available for these profiles yet.';
+}
+
+function HistoryFeed({ items, totalItems, sourceErrorCount }) {
+  return (
+    <section className={styles.feed} aria-label='Recently watched'>
+      {items.length > 0 ? (
+        items.map((item) => <HistoryCard key={item.id} item={item} />)
+      ) : (
+        <p className={styles.emptyState}>
+          {getEmptyStateMessage(totalItems, sourceErrorCount)}
+        </p>
+      )}
+    </section>
+  );
+}
+
+HistoryFeed.propTypes = {
+  items: PropTypes.arrayOf(historyItemPropType).isRequired,
+  totalItems: PropTypes.number.isRequired,
+  sourceErrorCount: PropTypes.number.isRequired,
+};
+
 export default function WatchlistPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedType, setSelectedType] = useState('All');
+  const [selectedFilterLabel, setSelectedFilterLabel] = useState('All');
   const [search, setSearch] = useState('');
   const [sourceErrors, setSourceErrors] = useState([]);
 
   const loadHistory = useCallback(async () => {
     setLoading(true);
     setSourceErrors([]);
-    const results = await Promise.all([
-      loadSource('/api/trakt/history', 'Trakt'),
-      loadSource('/api/anilist/history', 'AniList'),
-    ]);
-    setItems(
-      results
-        .flatMap((result) => result.items)
-        .sort((first, second) => new Date(second.watchedAt) - new Date(first.watchedAt)),
+
+    // The feeds remain independent so either service can still populate the page.
+    const results = await Promise.all(
+      HISTORY_SOURCES.map(({ endpoint, label }) => loadSource(endpoint, label)),
     );
+    const loadedItems = results
+      .flatMap((result) => result.items)
+      .sort((first, second) => new Date(second.watchedAt) - new Date(first.watchedAt));
+
+    setItems(loadedItems);
     setSourceErrors(results.flatMap((result) => (result.error ? [result.error] : [])));
     setLoading(false);
   }, []);
@@ -69,26 +190,24 @@ export default function WatchlistPage() {
     loadHistory();
   }, [loadHistory]);
 
-  const selectedFilter = filters.find((filter) => filter.label === selectedType) || filters[0];
+  const activeFilter = FILTERS.find((filter) => filter.label === selectedFilterLabel) || FILTERS[0];
   const filteredItems = useMemo(
     () =>
       items.filter((item) => {
-        const matchesType = selectedFilter.type === null || item.type === selectedFilter.type;
+        const matchesType = activeFilter.type === null || item.type === activeFilter.type;
         const matchesSearch = `${item.title} ${item.detail}`
           .toLowerCase()
           .includes(search.trim().toLowerCase());
         return matchesType && matchesSearch;
       }),
-    [items, search, selectedFilter, selectedType],
+    [activeFilter, items, search],
   );
 
   return (
     <Layout title='Watchlist'>
       <main className={styles.container}>
         <header className={styles.header}>
-          <div>
-            <h1>Watchlist</h1>
-          </div>
+          <h1>Watchlist</h1>
           {!loading && (
             <div className={styles.summary} aria-label={`${items.length} recent watches`}>
               <span className={styles.summaryNumber}>{items.length}</span>
@@ -116,76 +235,17 @@ export default function WatchlistPage() {
 
         {!loading && (
           <>
-            <section className={styles.toolbar} aria-label='Filter watch history'>
-              <div className={styles.filters}>
-                {filters.map((filter) => (
-                  <button
-                    className={`${styles.filter} ${
-                      selectedType === filter.label ? styles.activeFilter : ''
-                    }`}
-                    type='button'
-                    key={filter.label}
-                    aria-pressed={selectedType === filter.label}
-                    onClick={() => setSelectedType(filter.label)}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
-              <label className={styles.search}>
-                <span className={styles.searchIcon} aria-hidden='true' />
-                <span className={styles.visuallyHidden}>Search titles</span>
-                <input
-                  type='search'
-                  placeholder='Search your history'
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </label>
-            </section>
-
-            <section className={styles.feed} aria-label='Recently watched'>
-              {filteredItems.length > 0 ? (
-                filteredItems.map((item) => (
-                  <article className={styles.card} key={item.id}>
-                    <div
-                      className={`${styles.poster} ${
-                        item.type === 'Movie' ? styles.moviePoster : styles.showPoster
-                      }`}
-                      role='img'
-                      aria-label={`${item.title}, ${item.type}`}
-                    >
-                      <span>{item.title.slice(0, 2).toUpperCase()}</span>
-                      <span className={styles.posterType}>{item.type}</span>
-                    </div>
-                    <div className={styles.cardContent}>
-                      <div className={styles.cardTopline}>
-                        <span className={styles.type}>{item.type}</span>
-                        <time
-                          className={styles.watched}
-                          dateTime={item.watchedAt || item.watchedDate || undefined}
-                        >
-                          {formatWatchedDate(item)}
-                        </time>
-                      </div>
-                      <h2>{item.title}</h2>
-                      <p className={styles.detail}>{item.detail || ' '}</p>
-                      <p className={styles.trackedWith}>
-                        {item.source === 'AniList' ? 'Completed on AniList' : 'Tracked with Trakt'}
-                      </p>
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <p className={styles.emptyState}>
-                  {items.length === 0
-                    ? sourceErrors.length === 2
-                      ? 'Watch history could not be loaded. Retry the sources above.'
-                      : 'No public watch history is available for these profiles yet.'
-                    : 'No watches match your search. Try another title or filter.'}
-                </p>
-              )}
-            </section>
+            <FilterControls
+              selectedFilterLabel={selectedFilterLabel}
+              onFilterChange={setSelectedFilterLabel}
+              search={search}
+              onSearchChange={setSearch}
+            />
+            <HistoryFeed
+              items={filteredItems}
+              totalItems={items.length}
+              sourceErrorCount={sourceErrors.length}
+            />
           </>
         )}
       </main>

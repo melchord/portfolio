@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import styles from './index.module.scss';
 
 export default function CodePreview({ embed }) {
@@ -15,3 +16,7 @@ export default function CodePreview({ embed }) {
     </div>
   );
 }
+
+CodePreview.propTypes = {
+  embed: PropTypes.string,
+};

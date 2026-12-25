@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import PropTypes from 'prop-types';
 
 import { useInterval } from '../utils';
 
@@ -27,10 +28,16 @@ const Component = ({ value }) => {
     });
   }, 1000);
 
+  // Wait for hydration before displaying a client-specific timestamp.
   if (!mounted) return null;
 
   return value || currentTime;
 };
 
 Component.displayName = 'Time';
+
+Component.propTypes = {
+  value: PropTypes.string,
+};
+
 export default Component;

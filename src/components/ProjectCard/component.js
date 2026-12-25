@@ -1,5 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
+import PropTypes from 'prop-types';
+import projectPropType from '../../data/projectPropType';
 import styles from './index.module.scss';
 
 export default function ProjectCard({ project }) {
@@ -24,3 +26,7 @@ export default function ProjectCard({ project }) {
     </article>
   );
 }
+
+ProjectCard.propTypes = {
+  project: projectPropType.isRequired,
+};

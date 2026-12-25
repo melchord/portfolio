@@ -3,10 +3,12 @@ import Layout from '../../components/Layout';
 import CodePreview from '../../components/CodePreview';
 import CodeBlock from '../../components/CodeBlock';
 import projects from '../../data/projects';
+import projectPropType from '../../data/projectPropType';
 import Link from 'next/link';
 import styles from '../../styles/Projects.module.scss';
 
 export async function getStaticPaths() {
+  // Every project is built as a static route; unknown slugs return 404.
   const paths = projects.map((p) => ({ params: { slug: p.slug } }));
   return { paths, fallback: false };
 }
@@ -37,3 +39,7 @@ export default function ProjectPage({ project }) {
     </Layout>
   );
 }
+
+ProjectPage.propTypes = {
+  project: projectPropType,
+};

@@ -36,6 +36,7 @@ const Component = () => {
     return () => clearInterval(intervalId);
   }, []);
 
+  // Keep the server-rendered countdown stable until the client clock is initialized.
   return (
     <Layout title='Melchor Dominguez'>
       <div className={styles.title}>Melchor Dominguez</div>

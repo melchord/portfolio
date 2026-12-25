@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import styles from './index.module.scss';
 
 export default function CodeBlock({ code = '', language = 'javascript' }) {
@@ -8,3 +9,8 @@ export default function CodeBlock({ code = '', language = 'javascript' }) {
     </pre>
   );
 }
+
+CodeBlock.propTypes = {
+  code: PropTypes.string,
+  language: PropTypes.string,
+};

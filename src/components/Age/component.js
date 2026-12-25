@@ -20,6 +20,7 @@ const Component = () => {
     });
   }, 1000);
 
+  // Wait for hydration before displaying a client-specific timestamp.
   if (!mounted) return null;
 
   return getAge(currentDate);

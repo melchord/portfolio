@@ -48,20 +48,18 @@ const initStore = (preloadedState = initialState) => {
 export const initializeStore = (preloadedState) => {
   let _store = store ?? initStore(preloadedState);
 
-  // After navigating to a page iwth an initial Redux state, merge that state
-  // with the current state in the store, and create a new store
+  // Merge page-provided state during client navigation without losing current state.
   if (preloadedState && store) {
     _store = initStore({
       ...store.getState(),
       ...preloadedState,
     });
-    // Reset the current store
     store = undefined;
   }
 
-  // For SSG and SSR always create a new store
+  // Server rendering needs an isolated store for each request.
   if (typeof window === 'undefined') return _store;
-  // Create the sotre once in the client
+  // Reuse one store across client-side navigation.
   if (!store) store = _store;
 
   return _store;

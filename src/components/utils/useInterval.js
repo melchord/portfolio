@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-// https://overreacted.io/making-setinterval-declarative-with-react-hooks/
 const useInterval = (callback, delay) => {
   const savedCallback = useRef();
+
+  // Keep the latest callback without restarting the timer after each render.
   useEffect(() => {
     savedCallback.current = callback;
   }, [callback]);

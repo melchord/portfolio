@@ -31,6 +31,7 @@ const HISTORY_QUERY = `
 function getCompletedDate(completedAt) {
   if (!completedAt?.year) return null;
 
+  // Keep partial AniList dates partial rather than implying an exact completion day.
   const parts = [completedAt.year];
   if (completedAt.month) parts.push(completedAt.month);
   if (completedAt.day) parts.push(completedAt.day);
@@ -66,6 +67,7 @@ export async function fetchHistory() {
     throw new Error('AniList returned an unexpected watch-history response.');
   }
 
+  // AniList can repeat the same entry across multiple custom lists.
   const entriesById = new Map();
   lists.forEach((list) => {
     list.entries.forEach((entry) => {
