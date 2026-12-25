@@ -66,24 +66,29 @@ export async function fetchHistory() {
     throw new Error('AniList returned an unexpected watch-history response.');
   }
 
-  return lists.flatMap((list) =>
-    list.entries.map((entry) => {
-      const media = entry.media;
-      const title = media.title.english || media.title.romaji || media.title.native;
-      const date = getCompletedDate(entry.completedAt);
-      const hasFullDate = entry.completedAt?.year && entry.completedAt.month && entry.completedAt.day;
+  const entriesById = new Map();
+  lists.forEach((list) => {
+    list.entries.forEach((entry) => {
+      if (!entriesById.has(entry.id)) entriesById.set(entry.id, entry);
+    });
+  });
 
-      return {
-        id: `anilist-${entry.id}`,
-        title: title || 'Untitled',
-        type: media.format === 'MOVIE' ? 'Movie' : 'Show',
-        detail: media.episodes ? `${media.episodes} episodes` : 'Completed anime',
-        watchedAt: hasFullDate
-          ? new Date(Date.UTC(entry.completedAt.year, entry.completedAt.month - 1, entry.completedAt.day))
-            .toISOString()
-          : null,
-        watchedDate: date,
-      };
-    }),
-  );
+  return [...entriesById.values()].map((entry) => {
+    const media = entry.media;
+    const title = media.title.english || media.title.romaji || media.title.native;
+    const date = getCompletedDate(entry.completedAt);
+    const hasFullDate = entry.completedAt?.year && entry.completedAt.month && entry.completedAt.day;
+
+    return {
+      id: `anilist-${entry.id}`,
+      title: title || 'Untitled',
+      type: media.format === 'MOVIE' ? 'Movie' : 'Show',
+      detail: media.episodes ? `${media.episodes} episodes` : 'Completed anime',
+      watchedAt: hasFullDate
+        ? new Date(Date.UTC(entry.completedAt.year, entry.completedAt.month - 1, entry.completedAt.day))
+          .toISOString()
+        : null,
+      watchedDate: date,
+    };
+  });
 }
