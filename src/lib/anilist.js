@@ -18,6 +18,7 @@ const HISTORY_QUERY = `
           id
           format
           episodes
+          genres
           title {
             romaji
             english
@@ -99,6 +100,7 @@ export async function fetchHistory() {
       title: title || 'Untitled',
       type: media.format === 'MOVIE' ? 'Movie' : 'Show',
       detail: media.episodes ? `${media.episodes} episodes` : 'Completed anime',
+      genres: media.genres || [],
       watchedAt: hasFullDate
         ? new Date(Date.UTC(entry.completedAt.year, entry.completedAt.month - 1, entry.completedAt.day))
           .toISOString()

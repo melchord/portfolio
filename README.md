@@ -32,7 +32,8 @@ The Watchlist page combines all public movie and episode history entries for the
 Trakt profile `knot_png` with all completed anime from the AniList profile `knotPng`.
 Both integrations fetch every page of results. AniList entries show completion dates
 when available; it does not provide individual watch sessions. Visitors do not need
-to sign in to either service.
+to sign in to either service. The Watchlist can be filtered by type, genre, and date
+range.
 
 To enable Trakt:
 

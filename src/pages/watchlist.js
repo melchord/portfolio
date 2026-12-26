@@ -9,9 +9,10 @@ const FILTERS = [
   { label: 'Movies', type: 'Movie' },
 ];
 
+// Bump the query version when response fields change to bypass older CDN-cached payloads.
 const HISTORY_SOURCES = [
-  { endpoint: '/api/trakt/history', label: 'Trakt' },
-  { endpoint: '/api/anilist/history', label: 'AniList' },
+  { endpoint: '/api/trakt/history?v=2', label: 'Trakt' },
+  { endpoint: '/api/anilist/history?v=2', label: 'AniList' },
 ];
 
 const RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -21,6 +22,7 @@ const historyItemPropType = PropTypes.shape({
   title: PropTypes.string.isRequired,
   type: PropTypes.oneOf(['Show', 'Movie']).isRequired,
   detail: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  genres: PropTypes.arrayOf(PropTypes.string),
   watchedAt: PropTypes.string,
   watchedDate: PropTypes.string,
   source: PropTypes.oneOf(['AniList', 'Trakt']).isRequired,
@@ -47,6 +49,41 @@ function formatWatchedDate(item) {
   });
 }
 
+function formatGenreName(genre) {
+  return genre ? genre[0].toLocaleUpperCase() + genre.slice(1) : genre;
+}
+
+function getItemDateRange(item) {
+  if (item.watchedDate) {
+    const [year, month, day] = item.watchedDate.split('-').map(Number);
+    if (!year || (month && (month < 1 || month > 12)) || (day && (day < 1 || day > 31))) {
+      return null;
+    }
+
+    const start = Date.UTC(year, month ? month - 1 : 0, day || 1);
+    const end = day
+      ? start
+      : month
+        ? Date.UTC(year, month, 0)
+        : Date.UTC(year + 1, 0, 0);
+    return { start, end };
+  }
+
+  const timestamp = Date.parse(item.watchedAt);
+  return Number.isFinite(timestamp) ? { start: timestamp, end: timestamp } : null;
+}
+
+function matchesDateRange(item, fromDate, toDate) {
+  if (!fromDate && !toDate) return true;
+
+  const itemRange = getItemDateRange(item);
+  if (!itemRange) return false;
+
+  const rangeStart = fromDate ? Date.parse(`${fromDate}T00:00:00Z`) : -Infinity;
+  const rangeEnd = toDate ? Date.parse(`${toDate}T23:59:59.999Z`) : Infinity;
+  return itemRange.end >= rangeStart && itemRange.start <= rangeEnd;
+}
+
 async function loadSource(endpoint, source) {
   try {
     const response = await fetch(endpoint);
@@ -61,7 +98,19 @@ async function loadSource(endpoint, source) {
   }
 }
 
-function FilterControls({ selectedFilterLabel, onFilterChange, search, onSearchChange }) {
+function FilterControls({
+  selectedFilterLabel,
+  onFilterChange,
+  genres,
+  selectedGenre,
+  onGenreChange,
+  fromDate,
+  onFromDateChange,
+  toDate,
+  onToDateChange,
+  search,
+  onSearchChange,
+}) {
   return (
     <section className={styles.toolbar} aria-label='Filter watch history'>
       <div className={styles.filters}>
@@ -78,6 +127,44 @@ function FilterControls({ selectedFilterLabel, onFilterChange, search, onSearchC
             {filter.label}
           </button>
         ))}
+      </div>
+      <label className={styles.visuallyHidden} htmlFor='watchlist-genre'>
+        Filter by genre
+      </label>
+      <select
+        className={styles.genreFilter}
+        id='watchlist-genre'
+        value={selectedGenre}
+        onChange={(event) => onGenreChange(event.target.value)}
+      >
+        <option value=''>All genres</option>
+        {genres.map((genre) => (
+          <option value={genre} key={genre}>
+            {formatGenreName(genre)}
+          </option>
+        ))}
+      </select>
+      <div className={styles.dateFilters}>
+        <label className={styles.dateFilter}>
+          <span>From</span>
+          <input
+            className={styles.dateInput}
+            type='date'
+            value={fromDate}
+            max={toDate || undefined}
+            onChange={(event) => onFromDateChange(event.target.value)}
+          />
+        </label>
+        <label className={styles.dateFilter}>
+          <span>To</span>
+          <input
+            className={styles.dateInput}
+            type='date'
+            value={toDate}
+            min={fromDate || undefined}
+            onChange={(event) => onToDateChange(event.target.value)}
+          />
+        </label>
       </div>
       <label className={styles.search}>
         <span className={styles.searchIcon} aria-hidden='true' />
@@ -96,6 +183,13 @@ function FilterControls({ selectedFilterLabel, onFilterChange, search, onSearchC
 FilterControls.propTypes = {
   selectedFilterLabel: PropTypes.string.isRequired,
   onFilterChange: PropTypes.func.isRequired,
+  genres: PropTypes.arrayOf(PropTypes.string).isRequired,
+  selectedGenre: PropTypes.string.isRequired,
+  onGenreChange: PropTypes.func.isRequired,
+  fromDate: PropTypes.string.isRequired,
+  onFromDateChange: PropTypes.func.isRequired,
+  toDate: PropTypes.string.isRequired,
+  onToDateChange: PropTypes.func.isRequired,
   search: PropTypes.string.isRequired,
   onSearchChange: PropTypes.func.isRequired,
 };
@@ -126,6 +220,9 @@ function HistoryCard({ item }) {
         </div>
         <h2>{item.title}</h2>
         <p className={styles.detail}>{item.detail || ' '}</p>
+        {item.genres?.length > 0 && (
+          <p className={styles.genres}>{item.genres.map(formatGenreName).join(' · ')}</p>
+        )}
         <p className={styles.trackedWith}>{sourceLabel}</p>
       </div>
     </article>
@@ -178,6 +275,9 @@ export default function WatchlistPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedFilterLabel, setSelectedFilterLabel] = useState('All');
+  const [selectedGenre, setSelectedGenre] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [search, setSearch] = useState('');
   const [sourceErrors, setSourceErrors] = useState([]);
 
@@ -204,16 +304,27 @@ export default function WatchlistPage() {
 
   const activeFilter = FILTERS.find((filter) => filter.label === selectedFilterLabel) || FILTERS[0];
   const recentWatchCount = getRecentWatchCount(items);
+  const genres = useMemo(() => {
+    const genresByName = new Map();
+    items.flatMap((item) => item.genres || []).forEach((genre) => {
+      const key = genre.toLowerCase();
+      if (!genresByName.has(key)) genresByName.set(key, genre);
+    });
+    return [...genresByName.values()].sort((first, second) => first.localeCompare(second));
+  }, [items]);
   const filteredItems = useMemo(
     () =>
       items.filter((item) => {
         const matchesType = activeFilter.type === null || item.type === activeFilter.type;
-        const matchesSearch = `${item.title} ${item.detail}`
+        const matchesGenre = !selectedGenre
+          || item.genres?.some((genre) => genre.toLowerCase() === selectedGenre.toLowerCase());
+        const matchesDates = matchesDateRange(item, fromDate, toDate);
+        const matchesSearch = `${item.title} ${item.detail} ${(item.genres || []).join(' ')}`
           .toLowerCase()
           .includes(search.trim().toLowerCase());
-        return matchesType && matchesSearch;
+        return matchesType && matchesGenre && matchesDates && matchesSearch;
       }),
-    [activeFilter, items, search],
+    [activeFilter, fromDate, items, search, selectedGenre, toDate],
   );
 
   return (
@@ -255,6 +366,13 @@ export default function WatchlistPage() {
             <FilterControls
               selectedFilterLabel={selectedFilterLabel}
               onFilterChange={setSelectedFilterLabel}
+              genres={genres}
+              selectedGenre={selectedGenre}
+              onGenreChange={setSelectedGenre}
+              fromDate={fromDate}
+              onFromDateChange={setFromDate}
+              toDate={toDate}
+              onToDateChange={setToDate}
               search={search}
               onSearchChange={setSearch}
             />

@@ -16,7 +16,7 @@ export async function fetchHistory() {
 
   while (pageCount === undefined || page <= pageCount) {
     const response = await fetch(
-      `${TRAKT_API}/users/${encodeURIComponent(TRAKT_USERNAME)}/history?limit=${TRAKT_PAGE_SIZE}&page=${page}`,
+      `${TRAKT_API}/users/${encodeURIComponent(TRAKT_USERNAME)}/history?limit=${TRAKT_PAGE_SIZE}&page=${page}&extended=full`,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -51,7 +51,8 @@ export async function fetchHistory() {
 
   return history.map((item) => {
     const isEpisode = item.type === 'episode';
-    const title = isEpisode ? item.show?.title : item.movie?.title;
+    const metadata = isEpisode ? item.show : item.movie;
+    const title = metadata?.title;
     const episode = item.episode;
     const detail = isEpisode && episode
       ? `Season ${episode.season} - Episode ${episode.number}`
@@ -62,6 +63,7 @@ export async function fetchHistory() {
       title: title || 'Untitled',
       type: isEpisode ? 'Show' : 'Movie',
       detail,
+      genres: metadata?.genres || [],
       watchedAt: item.watched_at,
     };
   });
