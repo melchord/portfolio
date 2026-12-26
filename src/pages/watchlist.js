@@ -14,6 +14,8 @@ const HISTORY_SOURCES = [
   { endpoint: '/api/anilist/history', label: 'AniList' },
 ];
 
+const RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
 const historyItemPropType = PropTypes.shape({
   id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
   title: PropTypes.string.isRequired,
@@ -142,9 +144,19 @@ function getEmptyStateMessage(totalItems, sourceErrorCount) {
   return 'No public watch history is available for these profiles yet.';
 }
 
+function getRecentWatchCount(items, now = Date.now()) {
+  const cutoff = now - RECENT_WINDOW_MS;
+  return items.filter((item) => {
+    if (!item.watchedAt) return false;
+
+    const watchedAt = Date.parse(item.watchedAt);
+    return Number.isFinite(watchedAt) && watchedAt >= cutoff && watchedAt <= now;
+  }).length;
+}
+
 function HistoryFeed({ items, totalItems, sourceErrorCount }) {
   return (
-    <section className={styles.feed} aria-label='Recently watched'>
+    <section className={styles.feed} aria-label='Watch history'>
       {items.length > 0 ? (
         items.map((item) => <HistoryCard key={item.id} item={item} />)
       ) : (
@@ -191,6 +203,7 @@ export default function WatchlistPage() {
   }, [loadHistory]);
 
   const activeFilter = FILTERS.find((filter) => filter.label === selectedFilterLabel) || FILTERS[0];
+  const recentWatchCount = getRecentWatchCount(items);
   const filteredItems = useMemo(
     () =>
       items.filter((item) => {
@@ -209,8 +222,11 @@ export default function WatchlistPage() {
         <header className={styles.header}>
           <h1>Watchlist</h1>
           {!loading && (
-            <div className={styles.summary} aria-label={`${items.length} recent watches`}>
-              <span className={styles.summaryNumber}>{items.length}</span>
+            <div
+              className={styles.summary}
+              aria-label={`${recentWatchCount} recent watches in the past 30 days`}
+            >
+              <span className={styles.summaryNumber}>{recentWatchCount}</span>
               <span className={styles.summaryLabel}>recent watches</span>
             </div>
           )}
@@ -219,7 +235,8 @@ export default function WatchlistPage() {
         <p className={styles.notice}>
           Showing public Trakt history and completed anime from AniList. Trakt does not report
           streaming providers, and AniList lists completed titles rather than individual watch
-          sessions.
+          sessions. The recent-watches count covers the past 30 days and excludes entries without
+          a precise date.
         </p>
 
         {loading && <p className={styles.status}>Loading watch history...</p>}

@@ -28,10 +28,11 @@ This starts up the website on http://localhost:3000. As you make changes the sit
 
 ## Watch History
 
-The Watchlist page combines the latest 100 public movie and episode history entries
-for the Trakt profile `knot_png` with completed anime from the AniList profile
-`knotPng`. AniList entries show completion dates when available; it does not provide
-individual watch sessions. Visitors do not need to sign in to either service.
+The Watchlist page combines all public movie and episode history entries for the
+Trakt profile `knot_png` with all completed anime from the AniList profile `knotPng`.
+Both integrations fetch every page of results. AniList entries show completion dates
+when available; it does not provide individual watch sessions. Visitors do not need
+to sign in to either service.
 
 To enable Trakt:
 

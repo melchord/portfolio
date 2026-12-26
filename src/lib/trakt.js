@@ -1,4 +1,5 @@
 const TRAKT_API = 'https://api.trakt.tv';
+const TRAKT_PAGE_SIZE = 100;
 export const TRAKT_USERNAME = 'knot_png';
 
 export function getTraktClientId() {
@@ -9,27 +10,46 @@ export function getTraktClientId() {
 
 export async function fetchHistory() {
   const clientId = getTraktClientId();
-  const response = await fetch(
-    `${TRAKT_API}/users/${encodeURIComponent(TRAKT_USERNAME)}/history?limit=100&page=1`,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        'trakt-api-version': '2',
-        'trakt-api-key': clientId,
-      },
-    },
-  );
+  const history = [];
+  let page = 1;
+  let pageCount;
 
-  if (!response.ok) {
-    const error = new Error(`Trakt history request failed with status ${response.status}.`);
-    error.status = response.status;
-    throw error;
+  while (pageCount === undefined || page <= pageCount) {
+    const response = await fetch(
+      `${TRAKT_API}/users/${encodeURIComponent(TRAKT_USERNAME)}/history?limit=${TRAKT_PAGE_SIZE}&page=${page}`,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'trakt-api-version': '2',
+          'trakt-api-key': clientId,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const error = new Error(`Trakt history request failed with status ${response.status}.`);
+      error.status = response.status;
+      throw error;
+    }
+
+    const items = await response.json();
+    if (!Array.isArray(items)) {
+      throw new Error('Trakt returned an unexpected watch-history response.');
+    }
+
+    history.push(...items);
+
+    const reportedPageCount = Number(response.headers.get('x-pagination-page-count'));
+    if (Number.isInteger(reportedPageCount) && reportedPageCount > 0) {
+      pageCount = reportedPageCount;
+    } else if (items.length < TRAKT_PAGE_SIZE) {
+      break;
+    }
+
+    page += 1;
   }
 
-  const items = await response.json();
-  if (!Array.isArray(items)) throw new Error('Trakt returned an unexpected watch-history response.');
-
-  return items.map((item) => {
+  return history.map((item) => {
     const isEpisode = item.type === 'episode';
     const title = isEpisode ? item.show?.title : item.movie?.title;
     const episode = item.episode;
