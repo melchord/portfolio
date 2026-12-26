@@ -8,6 +8,7 @@ export default async function history(req, res) {
 
   try {
     const items = await fetchHistory();
+    res.setHeader('Cache-Control', 'public, s-maxage=18000, stale-while-revalidate=3600');
     return res.status(200).json({ items });
   } catch (error) {
     console.error('Unable to load AniList watch history:', error);
