@@ -5,11 +5,16 @@ const TRAKT_PAGE_SIZE = 100;
 export const TRAKT_USERNAME = 'knot_png';
 
 export async function getTraktClientId() {
-  let clientId = process.env.TRAKT_CLIENT_ID;
-  if (!clientId && process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === 'production') {
     const secret = getCloudflareContext().env.TRAKT_CLIENT_ID;
-    clientId = await secret?.get();
+    const clientId = await secret?.get();
+    if (!clientId) {
+      throw new Error('Missing required TRAKT_CLIENT_ID Cloudflare Secrets Store binding.');
+    }
+    return clientId;
   }
+
+  const clientId = process.env.TRAKT_CLIENT_ID;
   if (!clientId) throw new Error('Missing required environment variable: TRAKT_CLIENT_ID');
   return clientId;
 }

@@ -11,7 +11,8 @@ export default async function history(req, res) {
     res.setHeader('Cache-Control', 'public, s-maxage=18000, stale-while-revalidate=3600');
     return res.status(200).json({ items });
   } catch (error) {
-    console.error('Unable to load Trakt watch history:', error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`Unable to load Trakt watch history: ${errorMessage}`, error);
     const status = [401, 403, 404].includes(error.status) ? error.status : 502;
     const messages = {
       401: 'Trakt did not allow access to this profile. Make sure its watch history is public.',

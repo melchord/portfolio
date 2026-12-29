@@ -50,3 +50,6 @@ To enable Trakt:
 The profile's history must be public for Trakt to return it without OAuth. The client
 ID is used by a server-side API route and is not exposed to browsers. Trakt history
 does not identify which streaming service a title was watched on.
+
+Cloudflare production reads `TRAKT_CLIENT_ID` from the `trakt-api-key` Secrets Store
+binding configured in `wrangler.jsonc`; local development reads it from `.env.local`.

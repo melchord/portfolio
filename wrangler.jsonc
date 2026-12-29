@@ -28,6 +28,25 @@
       }
     ]
   },
+  "previews": {
+    "secrets_store_secrets": [
+      {
+        "binding": "TRAKT_CLIENT_ID",
+        "store_id": "f17e2f419bb5481ba06bb2c3a4cbc669",
+        "secret_name": "trakt-api-key"
+      }
+    ],
+    "unsafe": {
+      "bindings": [
+        {
+          "name": "WORKER_SELF_REFERENCE",
+          "type": "service",
+          "service": "portfolio",
+          "environment": "production"
+        }
+      ]
+    }
+  },
   "observability": {
     "logs": {
       "enabled": true,
