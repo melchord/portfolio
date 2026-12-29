@@ -2,7 +2,10 @@ This project is a personal website that is just exploring different things for m
 
 ## Deployment Process
 
-TBD, probably will use github actions.
+This project deploys to Cloudflare Workers using OpenNext. Configure the Cloudflare
+build settings to run `npm run cf:build` as the build command and
+`npm run cf:deploy` as the deploy command. The build step generates the
+`.open-next/worker.js` entry point used by Wrangler.
 
 ## Run the website locally
 

@@ -7,7 +7,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",
@@ -22,9 +24,11 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@next/eslint-plugin-next": "^16.2.9",
+    "@opennextjs/cloudflare": "1.20.3",
     "eslint": "^9.00.0",
     "eslint-config-google": "^0.14.0",
     "eslint-plugin-react": "^7.32.2",
-    "sass": "^1.83.0"
+    "sass": "^1.83.0",
+    "wrangler": "4.150.0"
   }
 }
