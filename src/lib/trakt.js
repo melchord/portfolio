@@ -1,15 +1,21 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+
 const TRAKT_API = 'https://api.trakt.tv';
 const TRAKT_PAGE_SIZE = 100;
 export const TRAKT_USERNAME = 'knot_png';
 
-export function getTraktClientId() {
-  const clientId = process.env.TRAKT_CLIENT_ID;
+export async function getTraktClientId() {
+  let clientId = process.env.TRAKT_CLIENT_ID;
+  if (!clientId && process.env.NODE_ENV === 'production') {
+    const secret = getCloudflareContext().env.TRAKT_CLIENT_ID;
+    clientId = await secret?.get();
+  }
   if (!clientId) throw new Error('Missing required environment variable: TRAKT_CLIENT_ID');
   return clientId;
 }
 
 export async function fetchHistory() {
-  const clientId = getTraktClientId();
+  const clientId = await getTraktClientId();
   const history = [];
   let page = 1;
   let pageCount;
