@@ -9,6 +9,9 @@
     "global_fetch_strictly_public"
   ],
   "preview_urls": false,
+  "vars": {
+    "NODE_ENV": "production"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
