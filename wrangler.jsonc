@@ -8,6 +8,7 @@
     "nodejs_compat_populate_process_env",
     "global_fetch_strictly_public"
   ],
+  "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
