@@ -6,7 +6,7 @@ export const TRAKT_USERNAME = 'knot_png';
 
 export async function getTraktClientId() {
   if (process.env.NODE_ENV === 'production') {
-    const secret = getCloudflareContext().env.TRAKT_CLIENT_ID;
+    const secret = env.TRAKT_CLIENT_ID;
     const clientId = await secret?.get();
     if (!clientId) {
       throw new Error('Missing required TRAKT_CLIENT_ID Cloudflare Secrets Store binding.');
@@ -65,9 +65,10 @@ export async function fetchHistory() {
     const metadata = isEpisode ? item.show : item.movie;
     const title = metadata?.title;
     const episode = item.episode;
-    const detail = isEpisode && episode
-      ? `Season ${episode.season} - Episode ${episode.number}`
-      : item.movie?.year || '';
+    const detail =
+      isEpisode && episode
+        ? `Season ${episode.season} - Episode ${episode.number}`
+        : item.movie?.year || '';
 
     return {
       id: item.id,
