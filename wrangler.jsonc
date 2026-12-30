@@ -6,22 +6,23 @@
   "compatibility_flags": [
     "nodejs_compat",
     "nodejs_compat_populate_process_env",
-    "global_fetch_strictly_public"
+    "global_fetch_strictly_public",
   ],
   "preview_urls": false,
   "vars": {
-    "NODE_ENV": "production"
+    "NODE_ENV": "production",
+    "NPM_CONFIG_INCLUDE": "dev",
   },
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "secrets_store_secrets": [
     {
       "binding": "TRAKT_CLIENT_ID",
       "store_id": "f17e2f419bb5481ba06bb2c3a4cbc669",
-      "secret_name": "trakt-api-key"
-    }
+      "secret_name": "trakt-api-key",
+    },
   ],
   "unsafe": {
     "bindings": [
@@ -29,17 +30,17 @@
         "name": "WORKER_SELF_REFERENCE",
         "type": "service",
         "service": "portfolio",
-        "environment": "production"
-      }
-    ]
+        "environment": "production",
+      },
+    ],
   },
   "previews": {
     "secrets_store_secrets": [
       {
         "binding": "TRAKT_CLIENT_ID",
         "store_id": "f17e2f419bb5481ba06bb2c3a4cbc669",
-        "secret_name": "trakt-api-key"
-      }
+        "secret_name": "trakt-api-key",
+      },
     ],
     "unsafe": {
       "bindings": [
@@ -47,22 +48,22 @@
           "name": "WORKER_SELF_REFERENCE",
           "type": "service",
           "service": "portfolio",
-          "environment": "production"
-        }
-      ]
-    }
+          "environment": "production",
+        },
+      ],
+    },
   },
   "observability": {
     "logs": {
       "enabled": true,
       "head_sampling_rate": 1,
       "invocation_logs": true,
-      "persist": true
+      "persist": true,
     },
     "traces": {
       "enabled": false,
       "head_sampling_rate": 1,
-      "persist": true
-    }
-  }
+      "persist": true,
+    },
+  },
 }
