@@ -95,7 +95,7 @@ async function loadSource(endpoint, source) {
       ? new Date(result.generatedAt).toLocaleDateString()
       : null;
     const error = result.fallback
-      ? `${source} live API is unavailable; showing saved history${snapshotDate ? ` from ${snapshotDate}` : ''}.`
+      ? `${source} saved history is included${snapshotDate ? ` from ${snapshotDate}` : ''}.`
       : null;
     return { items: result.items.map((item) => ({ ...item, source })), error };
   } catch (error) {

@@ -1,4 +1,5 @@
 import { fetchHistory } from '../../../lib/anilist';
+import mergeHistoryItems from '../../../lib/mergeHistoryItems';
 import fallbackHistory from '../../../data/anilist-history.json';
 
 export default async function history(req, res) {
@@ -8,8 +9,18 @@ export default async function history(req, res) {
   }
 
   try {
-    const items = await fetchHistory();
+    const liveItems = await fetchHistory();
+    const items = mergeHistoryItems(liveItems, fallbackHistory.items);
+    const usedFallback = items.length > liveItems.length;
     res.setHeader('Cache-Control', 'public, s-maxage=18000, stale-while-revalidate=3600');
+    if (usedFallback) {
+      console.warn(`Merged AniList fallback snapshot generated at ${fallbackHistory.generatedAt}.`);
+      return res.status(200).json({
+        items,
+        fallback: true,
+        generatedAt: fallbackHistory.generatedAt,
+      });
+    }
     return res.status(200).json({ items });
   } catch (error) {
     console.error('Unable to load AniList watch history:', error);
