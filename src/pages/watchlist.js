@@ -12,7 +12,7 @@ const FILTERS = [
 // Bump the query version when response fields change to bypass older CDN-cached payloads.
 const HISTORY_SOURCES = [
   { endpoint: '/api/trakt/history?v=2', label: 'Trakt' },
-  { endpoint: '/api/anilist/history?v=2', label: 'AniList' },
+  { endpoint: '/api/anilist/history?v=3', label: 'AniList' },
 ];
 
 const RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
