@@ -99,7 +99,11 @@ export async function fetchHistory() {
       id: `anilist-${entry.id}`,
       title: title || 'Untitled',
       type: media.format === 'MOVIE' ? 'Movie' : 'Show',
-      detail: media.episodes ? `${media.episodes} episodes` : 'Completed anime',
+      detail: media.format === 'MOVIE'
+        ? ''
+        : media.episodes
+          ? `${media.episodes} episodes`
+          : 'Completed anime',
       genres: media.genres || [],
       watchedAt: hasFullDate
         ? new Date(Date.UTC(entry.completedAt.year, entry.completedAt.month - 1, entry.completedAt.day))
