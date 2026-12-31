@@ -31,6 +31,7 @@ export async function fetchHistory() {
       {
         headers: {
           'Content-Type': 'application/json',
+          'User-Agent': 'melchord-portfolio/0.1.0 (+https://www.melchord.com)',
           'trakt-api-version': '2',
           'trakt-api-key': clientId,
         },
