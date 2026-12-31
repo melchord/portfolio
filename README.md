@@ -53,3 +53,8 @@ does not identify which streaming service a title was watched on.
 
 Cloudflare production reads `TRAKT_CLIENT_ID` from the `trakt-api-key` Secrets Store
 binding configured in `wrangler.jsonc`; local development reads it from `.env.local`.
+
+If a live API request fails, its route serves the checked-in snapshot in
+`src/data/anilist-history.json` or `src/data/trakt-history.json`. The Watchlist indicates
+when it is showing a snapshot and its generation date. Refresh these snapshots periodically
+so they remain useful when either API is unavailable.

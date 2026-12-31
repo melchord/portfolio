@@ -91,7 +91,13 @@ async function loadSource(endpoint, source) {
     if (!response.ok) throw new Error(result.error || `Unable to load ${source} history.`);
     if (!Array.isArray(result.items)) throw new Error(`${source} returned an unexpected response.`);
 
-    return { items: result.items.map((item) => ({ ...item, source })), error: null };
+    const snapshotDate = result.generatedAt
+      ? new Date(result.generatedAt).toLocaleDateString()
+      : null;
+    const error = result.fallback
+      ? `${source} live API is unavailable; showing saved history${snapshotDate ? ` from ${snapshotDate}` : ''}.`
+      : null;
+    return { items: result.items.map((item) => ({ ...item, source })), error };
   } catch (error) {
     // Keep a failed feed from hiding results returned by the other source.
     return { items: [], error: `${source}: ${error.message}` };

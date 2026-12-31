@@ -1,0 +1,301 @@
+{
+  "generatedAt": "2026-12-31T00:16:56.236Z",
+  "items": [
+    {
+      "id": 1000009738989,
+      "title": "Dracula",
+      "type": "Movie",
+      "detail": 2025,
+      "genres": [
+        "horror",
+        "fantasy",
+        "romance"
+      ],
+      "watchedAt": "2026-12-30T01:57:00.000Z"
+    },
+    {
+      "id": 1000009654871,
+      "title": "Avengers: Doomsday",
+      "type": "Movie",
+      "detail": 2026,
+      "genres": [
+        "science-fiction",
+        "action",
+        "adventure",
+        "superhero"
+      ],
+      "watchedAt": "2026-12-29T20:32:00.000Z"
+    },
+    {
+      "id": 1000008595309,
+      "title": "Coyote vs. Acme",
+      "type": "Movie",
+      "detail": 2026,
+      "genres": [
+        "comedy",
+        "adventure",
+        "family",
+        "animation"
+      ],
+      "watchedAt": "2026-12-27T23:08:00.000Z"
+    },
+    {
+      "id": 1000008191323,
+      "title": "One Piece Film: Z",
+      "type": "Movie",
+      "detail": 2012,
+      "genres": [
+        "animation",
+        "fantasy",
+        "action",
+        "adventure",
+        "anime"
+      ],
+      "watchedAt": "2026-12-24T17:05:00.000Z"
+    },
+    {
+      "id": 1955198844768992,
+      "title": "Dead-End Job",
+      "type": "Show",
+      "detail": "Season 1 - Episode 8",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-12-24T17:04:00.000Z"
+    },
+    {
+      "id": 14614287149,
+      "title": "There's Someone Inside Your House",
+      "type": "Movie",
+      "detail": 2021,
+      "genres": [
+        "horror",
+        "mystery"
+      ],
+      "watchedAt": "2026-12-24T17:04:00.000Z"
+    },
+    {
+      "id": 1000008405793,
+      "title": "Dune: Part Three",
+      "type": "Movie",
+      "detail": 2026,
+      "genres": [
+        "science-fiction",
+        "drama",
+        "action"
+      ],
+      "watchedAt": "2026-12-24T00:14:00.000Z"
+    },
+    {
+      "id": 1000008405696,
+      "title": "Dune: Part Two",
+      "type": "Movie",
+      "detail": 2024,
+      "genres": [
+        "science-fiction",
+        "adventure"
+      ],
+      "watchedAt": "2026-12-23T07:24:00.000Z"
+    },
+    {
+      "id": 1000008405282,
+      "title": "Dune",
+      "type": "Movie",
+      "detail": 2021,
+      "genres": [
+        "science-fiction",
+        "adventure"
+      ],
+      "watchedAt": "2026-12-21T21:44:00.000Z"
+    },
+    {
+      "id": 1000008408863,
+      "title": "The Fantastic 4: First Steps",
+      "type": "Movie",
+      "detail": 2025,
+      "genres": [
+        "science-fiction",
+        "adventure",
+        "action",
+        "superhero"
+      ],
+      "watchedAt": "2026-12-20T12:04:00.000Z"
+    },
+    {
+      "id": 1000006863980,
+      "title": "Udaipur Files: Kanhaiya Lal Tailor Murder",
+      "type": "Movie",
+      "detail": 2025,
+      "genres": [
+        "crime",
+        "drama"
+      ],
+      "watchedAt": "2026-12-19T02:24:00.000Z"
+    },
+    {
+      "id": 1000003351386,
+      "title": "Breeder",
+      "type": "Movie",
+      "detail": 2026,
+      "genres": [
+        "horror",
+        "thriller"
+      ],
+      "watchedAt": "2026-12-01T05:18:00.000Z"
+    },
+    {
+      "id": 741088631123289,
+      "title": "FROM",
+      "type": "Show",
+      "detail": "Season 1 - Episode 2",
+      "genres": [
+        "mystery",
+        "drama",
+        "science-fiction"
+      ],
+      "watchedAt": "2026-11-25T06:49:00.000Z"
+    },
+    {
+      "id": 1662411058371535,
+      "title": "Shangri-La Frontier",
+      "type": "Show",
+      "detail": "Season 1 - Episode 50",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "science-fiction",
+        "anime"
+      ],
+      "watchedAt": "2026-11-22T03:59:00.000Z"
+    },
+    {
+      "id": 1662410789936034,
+      "title": "Shangri-La Frontier",
+      "type": "Show",
+      "detail": "Season 1 - Episode 48",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "science-fiction",
+        "anime"
+      ],
+      "watchedAt": "2026-11-22T03:14:00.000Z"
+    },
+    {
+      "id": 1000001412597,
+      "title": "Insidious: Out of the Further",
+      "type": "Movie",
+      "detail": 2026,
+      "genres": [
+        "horror",
+        "thriller"
+      ],
+      "watchedAt": "2026-11-22T02:57:00.000Z"
+    },
+    {
+      "id": 1662410521498424,
+      "title": "Shangri-La Frontier",
+      "type": "Show",
+      "detail": "Season 1 - Episode 46",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "science-fiction",
+        "anime"
+      ],
+      "watchedAt": "2026-11-20T15:20:00.000Z"
+    },
+    {
+      "id": 1958096471249037,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 8",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-20T03:57:00.000Z"
+    },
+    {
+      "id": 1958096337031255,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 7",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-20T03:03:00.000Z"
+    },
+    {
+      "id": 1958096202813469,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 6",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-20T02:05:00.000Z"
+    },
+    {
+      "id": 1958096068595690,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 5",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-20T01:14:00.000Z"
+    },
+    {
+      "id": 1958095934377937,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 4",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-20T00:49:00.000Z"
+    },
+    {
+      "id": 1958095800158996,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 3",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-19T04:36:00.000Z"
+    },
+    {
+      "id": 1958095665941224,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 2",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-19T03:52:00.000Z"
+    },
+    {
+      "id": 1763722223340214,
+      "title": "The Body",
+      "type": "Show",
+      "detail": "Season 1 - Episode 1",
+      "genres": [
+        "mystery",
+        "drama"
+      ],
+      "watchedAt": "2026-11-19T03:02:00.000Z"
+    }
+  ]
+}
